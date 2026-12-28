@@ -12,6 +12,7 @@ def main():
     p.add_argument('--prodigal-dir', default='prodigal/')
     p.add_argument('--fasta-dir', default='fasta/')
     p.add_argument('-o', '--output-file', default='prodigal-list.uniq')
+    p.add_argument('--missing-fasta-csv', default='gtdb-missing-fasta.csv')
     args = p.parse_args()
 
     xx = []
@@ -58,6 +59,13 @@ def main():
 
     print(f'writing to {args.output_file}')
     df3.select(['accession']).write_csv(args.output_file)
+
+    # missing fasta files:
+    missing_fasta_df = df.join(fasta_present_df, on='accession', how='anti')
+    print(f'{len(missing_fasta_df)} missing FASTA files, based on accessions')
+    print(f'writing to {args.missing_fasta_csv}')
+    missing_fasta_df.write_csv(args.missing_fasta_csv)
+    
 
 
 if __name__ == '__main__':

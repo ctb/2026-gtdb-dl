@@ -55,17 +55,19 @@ This produces `prodigal-list.uniq`, which is used by the Snakefile:
 ## 5. Run `tax-to-manysketch.py` to build a manysketch CSV to sketch everything
 
 ```
-./tax-to-manysketch.py *_taxonomy.tsv.gz -o gtdb-cds-rs226.manysketch.csv
+./tax-to-manysketch.py *_taxonomy_r232.tsv.gz -o gtdb-cds-rs232.manysketch.csv
 ```
 
-## 6. Run manysketch to sketch everything
+## 6. Build the lineage files if you don't have them.
+
+## 7. Run manysketch to sketch everything
 
 ```
-sourmash scripts manysketch gtdb-cds-rs226.manysketch.csv -o gtdb-cds-rs226.sig.zip \
-         -p dna,k=21,k=31,k=51
+sourmash scripts manysketch gtdb-cds-rs232.manysketch.csv \
+         -o gtdb-cds-rs232.sig.zip -p dna,k=21,k=31,k=51
 ```
 
-## 7. Run `pangenome.sh` to create the pangenome CDS, remove multihashes, and create a RocksDB database
+## 8. Run `pangenome.sh` to create the pangenome CDS, remove multihashes, and create a RocksDB database
 
 ```
 ./pangenome.sh

@@ -1,7 +1,22 @@
-#sourmash scripts pangenome_createdb gtdb-cds-rs226.sig.zip -t /group/ctbrowngrp5/sourmash-db.new/gtdb-rs226/gtdb-rs226.lineages.sqldb -k 21 -o gtdb-cds-rs226.species.sig.zip
+#! /bin/bash
+set -e
+set -x
 
-#mkdir -p singleton
-#../2025-workflow-core99/scripts/remove-multihash-by-sig.py gtdb-cds-rs226.species.sig.zip -k 21 -o singleton/
-#mv singleton/gtdb-cds-rs226.species.sig.zip    gtdb-cds-rs226.species.singleton.sig.zip
+R=232
 
-sourmash index -F rocksdb gtdb-cds-rs226.species.singleton.rocksdb gtdb-cds-rs226.species.singleton.sig.zip -k 21
+for k in 51
+do
+
+    sourmash scripts pangenome_createdb gtdb-cds-rs${R}.sig.zip -t gtdb-rs${R}.lineages.sqldb -k ${k} -o gtdb-cds-rs${R}.k${k}.species.sig.zip
+
+    mkdir -p singleton
+    ../2026-pancoding-core/scripts/remove-multihash-by-sig.py gtdb-cds-rs${R}.k${k}.species.sig.zip -k ${k} -o singleton/
+    mv singleton/gtdb-cds-rs${R}.k${k}.species.sig.zip    gtdb-cds-rs${R}.k${k}.species.singleton.sig.zip
+
+
+done
+
+for k in 21 31 51
+do
+    sourmash index -F rocksdb gtdb-cds-rs${R}.k${k}.species.singleton.rocksdb gtdb-cds-rs${R}.k${k}.species.singleton.sig.zip -k ${k}
+done

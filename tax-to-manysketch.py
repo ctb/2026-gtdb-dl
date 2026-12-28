@@ -17,7 +17,7 @@ def main():
                          new_columns=['accession', 'tax']).with_columns(
                 (pl.col("tax").str.split(';').list.last()).alias("species"),
         ).collect()
-        print(len(df))
+        print(f'loaded {len(df)} entries from {tsv}')
         for row in df.iter_rows(named=True):
             accession = row["accession"][3:]
             species = row["species"]
