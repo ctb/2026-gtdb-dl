@@ -8,6 +8,8 @@ import polars as pl
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('gtdb_tsvs', nargs='+')
+    p.add_argument('--genomes', action='store_true',
+                   help="sketch genomes (default is FFN/FAA from prodigal")
     p.add_argument('-o', '--output-file', required=True)
     args = p.parse_args()
 
@@ -23,8 +25,12 @@ def main():
             species = row["species"]
             name = f"{accession} {species}"
 
-            genome_filename = f"prodigal/{accession}.ffn"
-            protein_filename = f"prodigal/{accession}.faa"
+            if args.genomes:
+                genome_filename = f"fasta/{accession}_genomic.fna.gz"
+                protein_filename = ""
+            else:
+                genome_filename = f"prodigal/{accession}.ffn"
+                protein_filename = f"prodigal/{accession}.faa"
 
             xx.append(dict(name=name,
                            genome_filename=genome_filename,

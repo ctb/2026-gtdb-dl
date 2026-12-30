@@ -67,9 +67,17 @@ sourmash scripts manysketch gtdb-cds-rs232.manysketch.csv \
          -o gtdb-cds-rs232.sig.zip -p dna,k=21,k=31,k=51
 ```
 
-## 8. Run `pangenome.sh` to create the pangenome CDS, remove multihashes, and create a RocksDB database
+## 8. Run `pancoding.sh` to create the pangenome CDS, remove multihashes, and create a RocksDB database
 
 ```
-./pangenome.sh
+./pancoding.sh
 ```
 
+## 9. OPTIONAL: create genome / manysketch
+
+```
+./tax-to-manysketch.py *_taxonomy_r232.tsv.gz -o gtdb-genomes-rs232.manysketch.csv --genomes
+
+sourmash scripts manysketch gtdb-genomes-rs232.manysketch.csv -o gtdb-genomes-rs232.sig.zip -p dna,k=21,k=31,k=51
+
+```
