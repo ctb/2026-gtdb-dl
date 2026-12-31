@@ -10,6 +10,8 @@ def main():
     p.add_argument('gtdb_tsvs', nargs='+')
     p.add_argument('--genomes', action='store_true',
                    help="sketch genomes (default is FFN/FAA from prodigal")
+    p.add_argument('--reps-only', action='store_true',
+                   help="only sketch representative genomes")
     p.add_argument('-o', '--output-file', required=True)
     args = p.parse_args()
 

@@ -42,25 +42,32 @@ find . -type f | xargs -I {} ln {} ../../2026-gtdb-dl-rs232/prodigal/
 
 ## 3. Make list of needed prodigal files.
 
-This produces `prodigal-list.uniq`, which is used by the Snakefile:
+This produces `prodigal-list.uniq`:
 
 ```
-./make-prodigal-uniq.py *_taxonomy_r232.tsv.gz
+snakemake -j 1 make_prodigal_list
 ```
 
 ## 4. Run `snakemake` to use prodigal to call genes on all genomes
 
 (There's some tricky stuff here to get snakemake to run efficiently on ~1m files.)
 
-## 5. Run `tax-to-manysketch.py` to build a manysketch CSV to sketch everything
-
 ```
-./tax-to-manysketch.py *_taxonomy_r232.tsv.gz -o gtdb-cds-rs232.manysketch.csv
+snakemake -j 64 make_prodigal -k
 ```
 
-## 6. Build the lineage files if you don't have them.
+(iterate between #3 and #4 until it all works.)
+
+## 5. Build manysketch CSVs and lineage files
+
+```
+snakemake -j 4 make_manysketch_csvs
+```
 
 ## 7. Run manysketch to sketch everything
+
+# @CTB split this out into k=21, k=31, k=51
+# @CTB run in snakemake
 
 ```
 sourmash scripts manysketch gtdb-cds-rs232.manysketch.csv \
@@ -69,15 +76,24 @@ sourmash scripts manysketch gtdb-cds-rs232.manysketch.csv \
 
 ## 8. Run `pancoding.sh` to create the pangenome CDS, remove multihashes, and create a RocksDB database
 
+# @CTB run in snakemake
 ```
 ./pancoding.sh
 ```
 
 ## 9. OPTIONAL: create genome / manysketch
 
+# @CTB run in snakemake
+# @CTB split out into k=21, k=31, k=51
 ```
-./tax-to-manysketch.py *_taxonomy_r232.tsv.gz -o gtdb-genomes-rs232.manysketch.csv --genomes
-
 sourmash scripts manysketch gtdb-genomes-rs232.manysketch.csv -o gtdb-genomes-rs232.sig.zip -p dna,k=21,k=31,k=51
 
+```
+## 10. create reps
+
+# @CTB run in snakemake
+```
+sourmash scripts manysketch gtdb-reps-rs232.manysketch.csv -o gtdb-reps-rs232.k21.sig.zip -p dna,k=21
+sourmash scripts manysketch gtdb-reps-rs232.manysketch.csv -o gtdb-reps-rs232.k31.sig.zip -p dna,k=31
+sourmash scripts manysketch gtdb-reps-rs232.manysketch.csv -o gtdb-reps-rs232.k51.sig.zip -p dna,k=51
 ```
